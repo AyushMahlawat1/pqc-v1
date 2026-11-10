@@ -1,0 +1,1418 @@
+{
+  "metadata": {
+    "timestamp": "2026-09-30T23:28:34Z",
+    "liboqs_version": "0.16.0",
+    "phase": "4A_Level1_Corrected_Taxonomy",
+    "iterations_per_campaign": 1000
+  },
+  "ml_kem_768": {
+    "SEU_Ciphertext": {
+      "target": "ciphertext",
+      "fault_type": "single_bit_flip",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 1000,
+        "EXPECTED_SIGNATURE_REJECTION": 0,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_implicit_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        },
+        "explicit_error": {
+          "rate": 0.0,
+          "ci_95": [
+            0.0,
+            0.38
+          ]
+        },
+        "correct_valid_decapsulation": {
+          "rate": 0.0,
+          "ci_95": [
+            0.0,
+            0.38
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "ciphertext",
+            "target_index": 333,
+            "bit_index": 4,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 5758133424589612270,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "0f0ca08bcd0c7811...",
+          "faulted_result": "b5c685aaf16d45c5...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 35.79,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "ciphertext",
+            "target_index": 846,
+            "bit_index": 2,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 8023716188970431130,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "246bda0a290be487...",
+          "faulted_result": "fe52f741ab13fad3...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 26.71,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "ciphertext",
+            "target_index": 1043,
+            "bit_index": 5,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 16198792341942057046,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "a951e1b745c54f14...",
+          "faulted_result": "c109240c0bb7d0df...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 24.92,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "ciphertext",
+            "target_index": 128,
+            "bit_index": 5,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 7923091303117586667,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "f8414c4c8e686a3a...",
+          "faulted_result": "d979bc34f57336c7...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 24.71,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "ciphertext",
+            "target_index": 827,
+            "bit_index": 7,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 8901627653034633787,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "646de8e4bb8fccfb...",
+          "faulted_result": "19a2b05ac6f438df...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 24.33,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        }
+      ]
+    },
+    "Burst_Ciphertext": {
+      "target": "ciphertext",
+      "fault_type": "burst_corruption",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 1000,
+        "EXPECTED_SIGNATURE_REJECTION": 0,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_implicit_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        },
+        "explicit_error": {
+          "rate": 0.0,
+          "ci_95": [
+            0.0,
+            0.38
+          ]
+        },
+        "correct_valid_decapsulation": {
+          "rate": 0.0,
+          "ci_95": [
+            0.0,
+            0.38
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "ciphertext",
+            "target_index": 333,
+            "bit_index": 0,
+            "injection_stage": "pre_decaps",
+            "injection_time": 0.0,
+            "seed": 5758133424589612270,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "b3faa74007433531...",
+          "faulted_result": "52a10b9bac28aa4b...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 46.12,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "ciphertext",
+            "target_index": 846,
+            "bit_index": 0,
+            "injection_stage": "pre_decaps",
+            "injection_time": 0.0,
+            "seed": 8023716188970431130,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "c4d0c7f0605680b6...",
+          "faulted_result": "7564cb04f0ad4f8b...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 44.54,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "ciphertext",
+            "target_index": 1043,
+            "bit_index": 0,
+            "injection_stage": "pre_decaps",
+            "injection_time": 0.0,
+            "seed": 16198792341942057046,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "fc2a5b709a58a7f2...",
+          "faulted_result": "ef3f4ac8133ae120...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 43.58,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "ciphertext",
+            "target_index": 128,
+            "bit_index": 0,
+            "injection_stage": "pre_decaps",
+            "injection_time": 0.0,
+            "seed": 7923091303117586667,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "5e479e218dc773f5...",
+          "faulted_result": "0ddf1b994f057924...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 43.38,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "ciphertext",
+            "target_index": 827,
+            "bit_index": 0,
+            "injection_stage": "pre_decaps",
+            "injection_time": 0.0,
+            "seed": 8901627653034633787,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "a3c110b7404ec879...",
+          "faulted_result": "20afd0f0f552b974...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 43.79,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "FO transform executed implicit rejection (pseudorandom shared secret returned)"
+        }
+      ]
+    },
+    "SEU_PublicKey": {
+      "target": "public_key",
+      "fault_type": "single_bit_flip",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 951,
+        "EXPECTED_SIGNATURE_REJECTION": 0,
+        "EXPLICIT_ERROR": 49,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_implicit_rejection": {
+          "rate": 95.1,
+          "ci_95": [
+            93.58,
+            96.27
+          ]
+        },
+        "explicit_error": {
+          "rate": 4.9,
+          "ci_95": [
+            3.73,
+            6.42
+          ]
+        },
+        "correct_valid_decapsulation": {
+          "rate": 0.0,
+          "ci_95": [
+            0.0,
+            0.38
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 333,
+            "bit_index": 4,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 5758133424589612270,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "4eb35963a1b651d9...",
+          "faulted_result": "77e669a3dffc853a...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 49.62,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted public key caused re-encryption check mismatch in decapsulation"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 846,
+            "bit_index": 2,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 8023716188970431130,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "1db4e7fa3eb36d1f...",
+          "faulted_result": "77e669a3dffc853a...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 48.83,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted public key caused re-encryption check mismatch in decapsulation"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 1043,
+            "bit_index": 5,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 16198792341942057046,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "29d257f59239c8c1...",
+          "faulted_result": "77e669a3dffc853a...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 47.67,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted public key caused re-encryption check mismatch in decapsulation"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 128,
+            "bit_index": 5,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 7923091303117586667,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "dc8258249a99306d...",
+          "faulted_result": "77e669a3dffc853a...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 47.17,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted public key caused re-encryption check mismatch in decapsulation"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 827,
+            "bit_index": 7,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 8901627653034633787,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "fad87d55dcd0bb0b...",
+          "faulted_result": "77e669a3dffc853a...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 47.42,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted public key caused re-encryption check mismatch in decapsulation"
+        }
+      ]
+    },
+    "SEU_SecretKey": {
+      "target": "secret_key",
+      "fault_type": "single_bit_flip",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 8,
+        "EXPECTED_IMPLICIT_REJECTION": 496,
+        "EXPECTED_SIGNATURE_REJECTION": 0,
+        "EXPLICIT_ERROR": 496,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_implicit_rejection": {
+          "rate": 49.6,
+          "ci_95": [
+            46.51,
+            52.69
+          ]
+        },
+        "explicit_error": {
+          "rate": 49.6,
+          "ci_95": [
+            46.51,
+            52.69
+          ]
+        },
+        "correct_valid_decapsulation": {
+          "rate": 0.8,
+          "ci_95": [
+            0.41,
+            1.57
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "secret_key",
+            "target_index": 666,
+            "bit_index": 4,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 5758133424589612270,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "d54de285aeb1fd14...",
+          "faulted_result": "6ec93bf791b23980...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 31.54,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted secret key altered decoded message, triggering FO implicit rejection"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "secret_key",
+            "target_index": 1693,
+            "bit_index": 2,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 8023716188970431130,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "0cd1231624787037...",
+          "faulted_result": "6ec93bf791b23980...",
+          "outcome_class": "EXPLICIT_ERROR",
+          "fault_detected": true,
+          "runtime_us": 13.62,
+          "memory_bytes": 4672,
+          "error_code": 1,
+          "details": "Library validation caught invalid secret key encoding (modulus violation): ML-KEM decapsulation failed with status -1"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "secret_key",
+            "target_index": 2086,
+            "bit_index": 5,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 16198792341942057046,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "7071c13f48b2200c...",
+          "faulted_result": "6ec93bf791b23980...",
+          "outcome_class": "EXPLICIT_ERROR",
+          "fault_detected": true,
+          "runtime_us": 7.08,
+          "memory_bytes": 4672,
+          "error_code": 1,
+          "details": "Library validation caught invalid secret key encoding (modulus violation): ML-KEM decapsulation failed with status -1"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "secret_key",
+            "target_index": 257,
+            "bit_index": 5,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 7923091303117586667,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "cdafeff8f45f8f2a...",
+          "faulted_result": "1c3336f3784f60c0...",
+          "outcome_class": "EXPECTED_IMPLICIT_REJECTION",
+          "fault_detected": false,
+          "runtime_us": 26.62,
+          "memory_bytes": 4672,
+          "error_code": 0,
+          "details": "Corrupted secret key altered decoded message, triggering FO implicit rejection"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLKEM768-L1-CAMPAIGN",
+            "algorithm": "ML-KEM",
+            "parameter_set": "ML-KEM-768",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "secret_key",
+            "target_index": 1654,
+            "bit_index": 7,
+            "injection_stage": "pre_operation",
+            "injection_time": 0.0,
+            "seed": 8901627653034633787,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "8c33979db78f3c3d...",
+          "faulted_result": "1c3336f3784f60c0...",
+          "outcome_class": "EXPLICIT_ERROR",
+          "fault_detected": true,
+          "runtime_us": 7.96,
+          "memory_bytes": 4672,
+          "error_code": 1,
+          "details": "Library validation caught invalid secret key encoding (modulus violation): ML-KEM decapsulation failed with status -1"
+        }
+      ]
+    }
+  },
+  "ml_dsa_65": {
+    "SEU_Signature": {
+      "target": "signature",
+      "fault_type": "single_bit_flip",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 0,
+        "EXPECTED_SIGNATURE_REJECTION": 1000,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_signature_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "signature",
+            "target_index": 1403,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 7147961223854310601,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 75.17,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "signature",
+            "target_index": 3242,
+            "bit_index": 3,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 10565136641141796870,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 72.04,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "signature",
+            "target_index": 1546,
+            "bit_index": 7,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 720598017708869468,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 65.96,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "signature",
+            "target_index": 2837,
+            "bit_index": 3,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 11551787009714715220,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 70.12,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "signature",
+            "target_index": 2990,
+            "bit_index": 2,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 13126364468576063989,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 67.12,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        }
+      ]
+    },
+    "Burst_Signature": {
+      "target": "signature",
+      "fault_type": "burst_corruption",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 0,
+        "EXPECTED_SIGNATURE_REJECTION": 1000,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_signature_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 1403,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 7147961223854310601,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 92.83,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 3242,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 10565136641141796870,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 89.33,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 1546,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 720598017708869468,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 88.21,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 2837,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 11551787009714715220,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 87.25,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 2990,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 13126364468576063989,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 83.96,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        }
+      ]
+    },
+    "SEU_Message": {
+      "target": "message",
+      "fault_type": "single_bit_flip",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 0,
+        "EXPECTED_SIGNATURE_REJECTION": 1000,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_signature_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "message",
+            "target_index": 21,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 7147961223854310601,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 71.33,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature on altered message"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "message",
+            "target_index": 61,
+            "bit_index": 3,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 10565136641141796870,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 67.38,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature on altered message"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "message",
+            "target_index": 24,
+            "bit_index": 7,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 720598017708869468,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 67.12,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature on altered message"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "message",
+            "target_index": 44,
+            "bit_index": 3,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 11551787009714715220,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 67.71,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature on altered message"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "message",
+            "target_index": 46,
+            "bit_index": 2,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 13126364468576063989,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 68.25,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature on altered message"
+        }
+      ]
+    },
+    "SEU_PublicKey": {
+      "target": "public_key",
+      "fault_type": "single_bit_flip",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 0,
+        "EXPECTED_SIGNATURE_REJECTION": 1000,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_signature_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 701,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 7147961223854310601,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 70.67,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature under corrupted public key"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 1621,
+            "bit_index": 3,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 10565136641141796870,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 70.42,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature under corrupted public key"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 773,
+            "bit_index": 7,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 720598017708869468,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 69.67,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature under corrupted public key"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 1418,
+            "bit_index": 3,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 11551787009714715220,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 69.79,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature under corrupted public key"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "SEU",
+            "fault_type": "single_bit_flip",
+            "target": "public_key",
+            "target_index": 1495,
+            "bit_index": 2,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 13126364468576063989,
+            "duration": 1,
+            "magnitude": 1
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 66.92,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected signature under corrupted public key"
+        }
+      ]
+    },
+    "Truncated_Signature": {
+      "target": "signature",
+      "fault_type": "truncation",
+      "iterations": 1000,
+      "counts": {
+        "CORRECT_VALID_DECAPSULATION": 0,
+        "EXPECTED_IMPLICIT_REJECTION": 0,
+        "EXPECTED_SIGNATURE_REJECTION": 1000,
+        "EXPLICIT_ERROR": 0,
+        "UNEXPECTED_INCORRECT_OUTPUT": 0,
+        "CRASH": 0,
+        "TIMEOUT": 0
+      },
+      "rates_pct": {
+        "expected_signature_rejection": {
+          "rate": 100.0,
+          "ci_95": [
+            99.62,
+            100.0
+          ]
+        }
+      },
+      "sample_records": [
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 1403,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 7147961223854310601,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 30.08,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 3242,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 10565136641141796870,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 4.29,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 1546,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 720598017708869468,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 3.83,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 2837,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 11551787009714715220,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 3.71,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        },
+        {
+          "fault": {
+            "experiment_id": "MLDSA65-L1-CAMPAIGN",
+            "algorithm": "ML-DSA",
+            "parameter_set": "ML-DSA-65",
+            "fault_class": "BURST",
+            "fault_type": "burst_byte_corruption",
+            "target": "signature",
+            "target_index": 2990,
+            "bit_index": 0,
+            "injection_stage": "pre_verify",
+            "injection_time": 0.0,
+            "seed": 13126364468576063989,
+            "duration": 1,
+            "magnitude": 4
+          },
+          "baseline_result": "VALID",
+          "faulted_result": "REJECTED",
+          "outcome_class": "EXPECTED_SIGNATURE_REJECTION",
+          "fault_detected": true,
+          "runtime_us": 3.71,
+          "memory_bytes": 5261,
+          "error_code": 0,
+          "details": "Verifier rejected corrupted signature under tested API corruption conditions"
+        }
+      ]
+    }
+  }
+}

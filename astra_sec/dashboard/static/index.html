@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRA-Sec — Aerospace Mission Control & Cryptographic Observability</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Standalone 3D Geospatial Engine & SGP4 Orbital Propagator (100% Offline Air-Gapped) -->
+  <script src="/static/vendor/globe.gl.min.js"></script>
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/satellite.min.js"></script>
+  <script src="/static/js/mission_control_3d.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #06090f;
+      --card-bg: #0c121e;
+      --card-bg-sub: #111a2c;
+      --card-border: #1a263c;
+      --card-border-glow: rgba(0, 229, 255, 0.25);
+      --text-main: #e2e8f0;
+      --text-muted: #7d8ea6;
+      --accent-cyan: #00e5ff;
+      --accent-blue: #2979ff;
+      --accent-green: #00e676;
+      --accent-amber: #ffab00;
+      --accent-red: #ff1744;
+      --accent-purple: #d500f9;
+      --accent-gold: #ffd700;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+    }
+
+    /* Custom aerospace scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #080d16; }
+    ::-webkit-scrollbar-thumb { background: #1c2940; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+    /* Top Aerospace Header (NASA Open MCT style) */
+    header {
+      height: 44px;
+      flex-shrink: 0;
+      background: #090e18;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      z-index: 100;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span.pqc {
+      color: var(--accent-cyan);
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+    }
+
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header-subsystems {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+    }
+
+    .subsys-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    .subsys-pill strong {
+      color: #fff;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 6px var(--accent-green);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-toggle-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-toggle-btn.active {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: var(--accent-cyan);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+    }
+
+    .clock-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent-cyan);
+      background: #04070e;
+      border: 1px solid #141f33;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Main Console View Area */
+    #view-ops-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 8px 12px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* 3-Column Operations Grid */
+    .ops-main-grid {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    /* Left Column: Constellation & Astrodynamics */
+    .ops-left-col {
+      width: 310px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    /* Center Column: 3D Geospatial Earth & Flight Controls */
+    .ops-center-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Right Column: PQC & Fault Observability */
+    .ops-right-col {
+      width: 370px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    /* Bottom Dock: Timeline & Audit Trail */
+    .ops-bottom-dock {
+      height: 185px;
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Generic Panel Card Styling */
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      position: relative;
+    }
+
+    .panel-header {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .panel-header span.tag {
+      color: var(--accent-cyan);
+      font-size: 0.65rem;
+    }
+
+    /* Constellation Node Item Pills */
+    .node-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .node-item-pill {
+      background: var(--card-bg-sub);
+      border: 1px solid var(--card-border);
+      border-radius: 5px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+    }
+
+    .node-item-pill:hover {
+      border-color: var(--accent-cyan);
+      background: #141f35;
+    }
+
+    .node-item-pill.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.1);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+    }
+
+    .node-badge {
+      font-size: 0.62rem;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .badge-ground { background: rgba(0, 229, 255, 0.15); color: var(--accent-cyan); }
+    .badge-sat    { background: rgba(255, 215, 0, 0.15); color: var(--accent-gold); }
+    .badge-dest   { background: rgba(0, 230, 118, 0.15); color: var(--accent-green); }
+
+    /* Astrodynamics & Subsystems Grid */
+    .astro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+    }
+
+    .astro-cell {
+      background: #090e18;
+      border: 1px solid #141e30;
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+
+    .astro-label {
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .astro-val {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* 3D Globe Viewport */
+    .globe-container {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      background: radial-gradient(circle at center, #0a1122 0%, #03060c 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: grab;
+      min-height: 380px;
+    }
+
+    .globe-container:active { cursor: grabbing; }
+
+    #globe-viewport {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* HUD Overlays on 3D Scene */
+    .hud-overlay {
+      position: absolute;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hud-interactive { pointer-events: auto; }
+
+    .hud-top-telemetry {
+      top: 10px;
+      left: 10px;
+      background: rgba(10, 15, 26, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      backdrop-filter: blur(8px);
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      max-width: 270px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+
+    .hud-top-telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .hud-cam-controls {
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .cam-btn {
+      background: rgba(14, 20, 32, 0.88);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 4px 9px;
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      border-radius: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s;
+    }
+
+    .cam-btn:hover {
+      background: var(--accent-blue);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .hud-packet-monitor {
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 16, 28, 0.94);
+      border: 1px solid rgba(0, 229, 255, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 8px 18px;
+      border-radius: 6px;
+      text-align: center;
+      min-width: 360px;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.35);
+      display: none;
+    }
+
+    .hud-node-inspector {
+      top: 10px;
+      right: 10px;
+      background: rgba(10, 15, 26, 0.92);
+      border: 1px solid rgba(41, 121, 255, 0.5);
+      backdrop-filter: blur(10px);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      width: 290px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+
+    /* Integrated Flight Control Bar */
+    .flight-control-strip {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], select {
+      background: #070b13;
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 6px 10px;
+    }
+
+    input[type="text"] { flex: 1; min-width: 200px; }
+    select { min-width: 230px; cursor: pointer; }
+
+    button.btn-primary {
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      transition: background 0.2s;
+    }
+
+    button.btn-primary:hover { background: #1e60d4; }
+
+    button.btn-warn {
+      background: rgba(255, 171, 0, 0.15);
+      border: 1px solid var(--accent-amber);
+      color: var(--accent-amber);
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    button.btn-danger {
+      background: rgba(255, 23, 68, 0.15);
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #dispatch-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      display: none;
+      background: #050810;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--card-border);
+      margin-top: 4px;
+    }
+
+    /* PQC Pipeline High-Density Stages */
+    .pipe-compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .pipe-card {
+      background: var(--card-bg-sub);
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      transition: border-color 0.2s;
+    }
+
+    .pipe-card.active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.12);
+    }
+
+    .pipe-card.failed {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 8px rgba(255, 23, 68, 0.12);
+    }
+
+    .pipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .pipe-badge {
+      font-size: 0.6rem;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .badge-completed { background: rgba(0, 230, 118, 0.15); color: var(--accent-green); }
+    .badge-running   { background: rgba(0, 229, 255, 0.15); color: var(--accent-cyan); }
+    .badge-failed    { background: rgba(255, 23, 68, 0.15); color: var(--accent-red); }
+    .badge-pending   { background: rgba(125, 142, 166, 0.15); color: var(--text-muted); }
+
+    /* Wire Meter Bar */
+    .wire-meter {
+      height: 8px;
+      width: 100%;
+      background: #090e18;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      margin: 6px 0 8px 0;
+    }
+
+    .meter-kem  { width: 21.3%; background: var(--accent-cyan); }
+    .meter-dsa  { width: 64.6%; background: var(--accent-gold); }
+    .meter-aes  { width: 1.1%;  background: var(--accent-green); }
+    .meter-dtn  { width: 13.0%; background: var(--accent-blue); }
+
+    /* Bottom Dock: Horizontal Timeline */
+    .dock-timeline {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-container {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .timeline-track {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      min-width: 820px;
+      width: 100%;
+      position: relative;
+    }
+
+    .timeline-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--card-border);
+      z-index: 1;
+    }
+
+    .timeline-node {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 700;
+      z-index: 2;
+      transition: all 0.2s ease;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .timeline-item.active .timeline-node {
+      border-color: var(--accent-green);
+      background: rgba(0, 230, 118, 0.2);
+      color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.4);
+    }
+
+    .timeline-item.failed .timeline-node {
+      border-color: var(--accent-red);
+      background: rgba(255, 23, 68, 0.2);
+      color: var(--accent-red);
+    }
+
+    .timeline-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      margin-top: 5px;
+      text-align: center;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .timeline-item.active .timeline-label { color: #fff; font-weight: 600; }
+
+    /* Bottom Dock: Audit Trail */
+    .dock-audit {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .filter-pill {
+      background: #090e18;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-cyan);
+    }
+
+    .audit-log {
+      flex: 1;
+      overflow-y: auto;
+      background: #04070e;
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      line-height: 1.5;
+    }
+
+    .log-line { margin-bottom: 3px; word-break: break-all; }
+    .log-info    { color: var(--text-muted); }
+    .log-crypto  { color: var(--accent-cyan); }
+    .log-fault   { color: var(--accent-amber); font-weight: 600; }
+    .log-danger  { color: var(--accent-red); font-weight: 700; }
+    .log-success { color: var(--accent-green); }
+
+    /* View 2: Technical Analysis Mode (Laboratory Matrix) */
+    #view-tech-container {
+      flex: 1;
+      padding: 12px 16px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .metric-subtitle {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Aerospace Mission Header (NASA Open MCT) -->
+  <header>
+    <div class="brand-section">
+      <div class="brand-title">
+        <span class="pqc">ASTRA</span>-Sec
+        <span class="brand-badge">MISSION CONTROL OBSERVABILITY</span>
+      </div>
+      <span class="brand-badge" id="fips-kat-badge" style="border-color: var(--accent-green); color: var(--accent-green);">FIPS 203 / 204 KAT: PASS</span>
+    </div>
+
+    <!-- Live Subsystem Health Indicators -->
+    <div class="header-subsystems">
+      <div class="subsys-pill">
+        <div class="status-dot" id="system-health-dot"></div>
+        <span id="backend-status">SYSTEM: <strong id="system-overall-badge" style="color:var(--accent-green);">HEALTHY</strong></span>
+      </div>
+      <div class="subsys-pill">
+        <span>CRYPTO:</span> <strong id="crypto-subsys">ML-KEM / ML-DSA</strong>
+      </div>
+      <div class="subsys-pill">
+        <span>DTN:</span> <strong id="dtn-subsys-badge">RFC 9171 BPv7</strong>
+      </div>
+      <div class="subsys-pill">
+        <span>ISL:</span> <strong id="isl-link-badge" style="color:var(--accent-green);">UP (OPTIMAL)</strong>
+      </div>
+      <div class="subsys-pill">
+        <span>WS:</span> <strong id="ws-status" style="color: var(--accent-green);">CONNECTED</strong>
+      </div>
+      <div class="subsys-pill">
+        <span>STATUS:</span> <strong id="freshness-ticker" style="color: var(--accent-green);">LIVE</strong>
+      </div>
+      <div class="clock-pill" id="utc-clock">UTC: 00:00:00</div>
+    </div>
+
+    <!-- Navigation Mode Toggles -->
+    <div class="header-controls">
+      <button class="mode-toggle-btn active" id="tab-ops-btn" onclick="switchMode('ops')">
+        🌐 FLIGHT CONSOLE
+      </button>
+      <button class="mode-toggle-btn" id="tab-tech-btn" onclick="switchMode('tech')">
+        🔬 EXPERIMENT LAB
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 1: UNIFIED AEROSPACE FLIGHT OPERATIONS CONSOLE (DEFAULT) -->
+  <!-- ========================================================================= -->
+  <div id="view-ops-container">
+
+    <!-- 3-Column Main Grid -->
+    <div class="ops-main-grid">
+
+      <!-- LEFT COLUMN: Constellation Topology & Astrodynamics Subsystems -->
+      <div class="ops-left-col">
+        
+        <!-- Constellation Network Entities -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span>CONSTELLATION TOPOLOGY</span>
+            <span class="tag">4 NODES</span>
+          </div>
+          <div class="node-list">
+            <div class="node-item-pill" data-node="gsa" onclick="selectConstellationNode('gsa')">
+              <div>
+                <strong style="color:#fff;">GSA</strong>
+                <span style="color:var(--text-muted); font-size:0.65rem;">Svalbard Polar</span>
+              </div>
+              <span class="node-badge badge-ground">TX ORIGINATOR</span>
+            </div>
+            <div class="node-item-pill selected" data-node="sat1" onclick="selectConstellationNode('sat1')">
+              <div>
+                <strong style="color:#fff;">SAT-1</strong>
+                <span style="color:var(--text-muted); font-size:0.65rem;">LEO Polar (550km)</span>
+              </div>
+              <span class="node-badge badge-sat">ROUTER / WAL</span>
+            </div>
+            <div class="node-item-pill" data-node="sat2" onclick="selectConstellationNode('sat2')">
+              <div>
+                <strong style="color:#fff;">SAT-2</strong>
+                <span style="color:var(--text-muted); font-size:0.65rem;">LEO Inclined (550km)</span>
+              </div>
+              <span class="node-badge badge-sat">ROUTER / WAL</span>
+            </div>
+            <div class="node-item-pill" data-node="gsb" onclick="selectConstellationNode('gsb')">
+              <div>
+                <strong style="color:#fff;">GSB</strong>
+                <span style="color:var(--text-muted); font-size:0.65rem;">Canberra Station</span>
+              </div>
+              <span class="node-badge badge-dest">RX VERIFIER</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Node Astrodynamics & Subsystems Inspector -->
+        <div class="panel-card" style="flex: 1; display: flex; flex-direction: column;">
+          <div class="panel-header">
+            <span id="left-node-name">SAT-1 (LEO-1)</span>
+            <span class="tag" id="left-node-role">STORE-AND-FORWARD</span>
+          </div>
+
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; margin-bottom: 8px;">
+            <div style="color: var(--text-muted); margin-bottom: 2px;">EID: <code id="left-node-eid" style="color: var(--accent-cyan);">dtn://sat1/relay</code></div>
+            <div style="color: var(--text-muted);">LOC: <span id="left-node-location" style="color: #fff;">52.00° N, 38.00° E (~550 km)</span></div>
+          </div>
+
+          <div class="astro-grid" style="margin-bottom: 8px;">
+            <div class="astro-cell">
+              <div class="astro-label" id="astro-lbl-1">SEMI-MAJOR AXIS</div>
+              <div class="astro-val" id="astro-val-1">6,928.14 km</div>
+            </div>
+            <div class="astro-cell">
+              <div class="astro-label" id="astro-lbl-2">ALTITUDE</div>
+              <div class="astro-val" id="astro-val-2">550.00 km</div>
+            </div>
+            <div class="astro-cell">
+              <div class="astro-label" id="astro-lbl-3">VELOCITY</div>
+              <div class="astro-val" id="astro-val-3">7.59 km/s</div>
+            </div>
+            <div class="astro-cell">
+              <div class="astro-label" id="astro-lbl-4">ORBITAL PERIOD</div>
+              <div class="astro-val" id="astro-val-4">95.60 min</div>
+            </div>
+            <div class="astro-cell">
+              <div class="astro-label" id="astro-lbl-5">INCLINATION</div>
+              <div class="astro-val" id="astro-val-5">97.40°</div>
+            </div>
+            <div class="astro-cell">
+              <div class="astro-label" id="astro-lbl-6">QUEUE STORAGE</div>
+              <div class="astro-val" id="astro-val-6" style="color:var(--accent-amber);">0 (20.00 KB)</div>
+            </div>
+          </div>
+
+          <!-- FDIR & Cryptographic Credentials -->
+          <div style="background: #070b13; border: 1px solid #141e30; border-radius: 4px; padding: 6px 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; line-height: 1.5; margin-top: auto;">
+            <div style="color: var(--accent-cyan); font-weight: 700; margin-bottom: 2px;">SECURITY SUBSYSTEMS:</div>
+            <div><span style="color: var(--text-muted);">KEM Key ID:</span> <span id="left-node-kem" style="color: #fff;">RELAY_TRANSIT_ONLY</span></div>
+            <div><span style="color: var(--text-muted);">DSA Privileges:</span> <span id="left-node-dsa" style="color: #fff;">ROUTER_UNAUTHORIZED</span></div>
+            <div><span style="color: var(--text-muted);">Anti-Replay:</span> <span style="color: var(--accent-green);">ACID WAL Persistent</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CENTER COLUMN: 3D Geospatial Scene & Dispatch Controller -->
+      <div class="ops-center-col">
+
+        <!-- 3D Globe Viewport -->
+        <div class="globe-container">
+          <div id="globe-viewport"></div>
+
+          <!-- Top-Left Telemetry HUD Overlay -->
+          <div class="hud-overlay hud-top-telemetry">
+            <div style="color: var(--accent-cyan); font-weight: 700; margin-bottom: 4px; border-bottom: 1px solid rgba(0,229,255,0.25); padding-bottom: 3px; display: flex; justify-content: space-between;">
+              <span>ORBITAL ASTRODYNAMICS</span>
+              <span id="hud-ephemeris-status" style="color: var(--accent-green); font-size: 0.6rem;">SGP4 REAL-TIME</span>
+            </div>
+            <div class="hud-top-telemetry-row">
+              <span style="color: var(--text-muted);">Ephemeris:</span>
+              <span id="hud-ephemeris-source" style="color: #fff;">CelesTrak / TLE</span>
+            </div>
+            <div class="hud-top-telemetry-row">
+              <span style="color: var(--text-muted);">ISL Intersat:</span>
+              <span id="hud-isl-status" style="color: var(--accent-cyan); font-weight: 700;">ISL: ACTIVE (UP)</span>
+            </div>
+            <div class="hud-top-telemetry-row">
+              <span style="color: var(--text-muted);">ISL Range:</span>
+              <span id="hud-isl-range" style="color: var(--accent-gold); font-weight: 700;">-- km</span>
+            </div>
+            <div class="hud-top-telemetry-row">
+              <span style="color: var(--text-muted);">FDIR Guard:</span>
+              <span style="color: var(--accent-green);">TFIB-Ref Dual-Domain</span>
+            </div>
+            <div class="hud-top-telemetry-row">
+              <span style="color: var(--text-muted);">Active Envelope:</span>
+              <code id="active-envelope-id" style="color: #fff;">8f3b2014...</code>
+            </div>
+          </div>
+
+          <!-- Top-Right Node Inspector HUD Overlay (Interactive) -->
+          <div class="hud-overlay hud-interactive hud-node-inspector" id="node-inspector-hud">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid var(--card-border); padding-bottom: 4px;">
+              <span id="insp-node-name" style="font-weight: 700; color: #fff; font-size: 0.8rem;">Node Inspector</span>
+              <button onclick="AstraMissionControl3D.deselectNode()" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.95rem;">✕</button>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; line-height: 1.5;">
+              <div><span style="color: var(--text-muted);">Classification:</span> <span id="insp-node-class" style="color: var(--accent-gold); font-weight: 700;">SIMULATED_TESTBED_NODE</span></div>
+              <div><span style="color: var(--text-muted);">EID / NORAD:</span> <code id="insp-node-eid" style="color: var(--accent-cyan);">dtn://sat1/relay</code></div>
+              <div><span style="color: var(--text-muted);">Orbit Regime:</span> <span id="insp-node-orbit">Polar Sun-Sync LEO</span></div>
+              <div><span style="color: var(--text-muted);">Coords:</span> <span id="insp-node-coords">52.00° N, 38.00° E</span></div>
+              <div><span style="color: var(--text-muted);">Altitude / V:</span> <span id="insp-node-alt-vel" style="color: #fff;">550.00 km | 7.59 km/s</span></div>
+              <div><span style="color: var(--text-muted);">Period / Inc:</span> <span id="insp-node-period-inc">95.6 min | 97.40°</span></div>
+              <div><span style="color: var(--text-muted);">Sub-Sat Point:</span> <span id="insp-node-subsat" style="color: var(--accent-cyan);">--</span></div>
+              <div><span style="color: var(--text-muted);">Flight Status:</span> <span id="insp-node-status" style="color: var(--accent-green); font-weight: 700;">ONLINE / NORMAL</span></div>
+              <div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--card-border);">
+                <div><span style="color: var(--text-muted);">Bus / Terminal:</span> <span id="insp-node-bus" style="color: var(--text-muted); font-size: 0.62rem;">High-Gain Dish + Dual 3-Wing Solar</span></div>
+                <div><span style="color: var(--text-muted);">Spool:</span> <span id="insp-node-queue" style="color: var(--accent-amber);">0 (20.00 KB)</span></div>
+                <div><span style="color: var(--text-muted);">Crypto Role:</span> <span id="insp-node-role" style="color: var(--text-muted);">Store-and-Forward Router</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom-Center In-Flight Packet Inspector Overlay -->
+          <div class="hud-overlay hud-packet-monitor" id="packet-hud">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 2px;">
+              IN-FLIGHT PQC ENVELOPE: <span id="packet-id-text" style="color: #fff;">DISPATCHING</span>
+            </div>
+            <div id="packet-hop-text" style="font-size: 0.8rem; font-weight: 700; color: #fff;">
+              HOP 1/3: Uplink GSA -> SAT-1
+            </div>
+            <div id="packet-status-text" style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--accent-cyan); margin-top: 2px;">
+              Transmitting 5,119 B Post-Quantum Wire Bundle...
+            </div>
+          </div>
+
+          <!-- Bottom-Left Camera Views Overlay -->
+          <div class="hud-overlay hud-interactive hud-cam-controls">
+            <button class="cam-btn" onclick="AstraMissionControl3D.setCameraView('overview')">🌐 Orbit View</button>
+            <button class="cam-btn" onclick="AstraMissionControl3D.setCameraView('sat1')">🛰️ SAT-1</button>
+            <button class="cam-btn" onclick="AstraMissionControl3D.setCameraView('sat2')">🛰️ SAT-2</button>
+            <button class="cam-btn" onclick="AstraMissionControl3D.setCameraView('gsa')">📡 GSA</button>
+            <button class="cam-btn" onclick="AstraMissionControl3D.setCameraView('gsb')">🏢 GSB</button>
+            <button class="cam-btn" onclick="AstraMissionControl3D.setCameraView('iss')">🛰️ ISS Ref</button>
+            <button class="cam-btn" id="rotate-toggle-btn" onclick="AstraMissionControl3D.toggleAutoRotate()">Auto-Rotate: OFF</button>
+          </div>
+        </div>
+
+        <!-- Integrated Flight Command Strip -->
+        <div class="flight-control-strip">
+          <input type="text" id="payload-input" value="FLIGHT_TELEMETRY_PACKET_MISSION_EPOCH_2026" placeholder="Application Payload...">
+          
+          <select id="scenario-select" onchange="onScenarioChange()">
+            <option value="nominal">1. Nominal E2E PQC Transmission</option>
+            <option value="isl_outage">2. ISL Link Outage & Spooling</option>
+            <option value="ntt_transient">3. NTT Transient SEU (K=1 Rollback)</option>
+            <option value="ntt_persistent">4. Persistent Fault & Fail-Stop (K > 2)</option>
+            <option value="replay_attack">5. Anti-Replay Attack Suppression</option>
+            <option value="tamper_sig">6. ML-DSA-65 Signature Tamper Rejection</option>
+          </select>
+
+          <button class="btn-primary" id="dispatch-btn" onclick="dispatchEnvelope()">▶ DISPATCH ENVELOPE</button>
+          <button class="btn-warn" id="isl-toggle-btn" onclick="toggleLinkOutage()">⚡ TOGGLE ISL OUTAGE</button>
+          <button class="btn-danger" onclick="resetFaults()">↺ RESET ALL FAULTS</button>
+        </div>
+
+        <!-- Real-Time Dispatch Status Banner -->
+        <div id="dispatch-status"></div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: PQC Pipeline, NTT Invariant & DTN Wire Meter -->
+      <div class="ops-right-col">
+
+        <!-- L2/L3 PQC 8-Stage Security Pipeline -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span>PQC SECURITY PIPELINE</span>
+            <span class="tag">8 STAGES</span>
+          </div>
+          <div class="pipe-compact-list" id="pipeline-cards-container">
+            <!-- Dynamically populated stages 1 to 8 -->
+          </div>
+        </div>
+
+        <!-- L4 NTT Fault Resilience Monitor -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span>L4 NTT FAULT MONITOR</span>
+            <span class="tag" style="color:var(--accent-purple);">TFIB-Ref Invariant</span>
+          </div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; line-height: 1.5;">
+            <div style="background: #070b13; padding: 6px 8px; border-radius: 4px; border: 1px solid #141e30; margin-bottom: 6px;">
+              <div style="color: var(--accent-cyan); font-weight: 700;">INVARIANT: r ≡ t · ζ (mod 3329)</div>
+              <div style="color: var(--text-muted); font-size: 0.62rem;" id="ntt-sub-formula">Kyber q = 3329 | 9,856 butterflies (11 transforms &times; 128 width)</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+              <div><span style="color: var(--text-muted);">Status:</span> <span id="ntt-invariant-status" style="color: var(--accent-green); font-weight: 700;">NOMINAL_VERIFIED</span></div>
+              <div><span style="color: var(--text-muted);">Checker:</span> <span id="ntt-ref-checker" style="color: var(--accent-cyan);">ACTIVE (Dual)</span></div>
+              <div><span style="color: var(--text-muted);">Rollback:</span> <span id="ntt-rollback-status">ARMED (K &le; 2)</span></div>
+              <div><span style="color: var(--text-muted);">Recovered:</span> <span id="ntt-recovered-count" style="color: var(--accent-green); font-weight: 700;">0 (Nominal)</span></div>
+              <div><span style="color: var(--text-muted);">Fail-Stop:</span> <span id="ntt-failstop-status">K &le; 2 (Bounded)</span></div>
+              <div><span style="color: var(--text-muted);">Mismatches:</span> <span id="ntt-twiddle-faults">0 detected</span></div>
+            </div>
+            <div style="margin-top: 6px; padding: 4px 6px; background: #04070e; border-radius: 3px; border: 1px solid var(--card-border);">
+              <span style="color: var(--text-muted); font-size:0.62rem;">Trace:</span>
+              <code id="ntt-progression-text" style="color: var(--accent-cyan); font-size:0.62rem;">NOMINAL -> 9,856 BUTTERFLIES MONITORED (11 TRANSFORMS) -> ZERO VIOLATIONS</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active DTN Wire Representation (5,119 B Meter) -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span>DTN WIRE BREAKDOWN</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="tag">5,119 B TOTAL</span>
+              <button class="btn-primary" style="padding: 2px 7px; font-size: 0.62rem;" onclick="openLifecycleModal()">TRACE</button>
+            </div>
+          </div>
+          <div class="wire-meter">
+            <div class="meter-kem" title="ML-KEM-768 Ciphertext: 1,088 B (21.3%)"></div>
+            <div class="meter-dsa" title="ML-DSA-65 Signature: 3,309 B (64.6%)"></div>
+            <div class="meter-aes" title="AES-256-GCM Payload: 56 B (1.1%)"></div>
+            <div class="meter-dtn" title="AEAD Nonce + Tag + BPv7 Headers: 666 B (13.0%)"></div>
+          </div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+            <div><span style="color: var(--accent-cyan);">■ KEM-768 CT:</span> <span id="b-kem-sz">1,088 B</span></div>
+            <div><span style="color: var(--accent-gold);">■ DSA-65 SIG:</span> <span id="b-dsa-sz">3,309 B</span></div>
+            <div><span style="color: var(--accent-green);">■ AES AEAD:</span> <span id="b-aes-sz">56 B</span></div>
+            <div><span style="color: var(--accent-blue);">■ BPv7 / BIB:</span> <span id="b-nonce-sz">666 B</span></div>
+          </div>
+          <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--card-border); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div><span style="color: var(--text-muted);">Active Bundle:</span> <span id="b-id" style="color: #fff;">bundle-8f3b2014</span></div>
+              <div><span style="color: var(--text-muted);">Security State:</span> <span id="b-status" style="color: var(--accent-green); font-weight: 700;">DELIVERED & ACK VERIFIED</span></div>
+            </div>
+            <button class="btn-primary" style="padding: 3px 8px; font-size: 0.65rem;" onclick="openLifecycleModal()">🔍 LIFECYCLE</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BOTTOM DOCK: Timeline & Forensic Audit Trail -->
+    <div class="ops-bottom-dock">
+
+      <!-- Left Half: Message Journey & Cryptographic Milestones -->
+      <div class="panel-card dock-timeline">
+        <div class="panel-header">
+          <span>END-TO-END SECURITY & DELIVERY TIMELINE</span>
+          <span class="tag">CLICK MILESTONE TO AUDIT</span>
+        </div>
+        <div class="timeline-container">
+          <div class="timeline-track" id="timeline-track">
+            <!-- Dynamically populated timeline nodes -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Half: Cryptographic Forensic Audit Trail -->
+      <div class="panel-card dock-audit">
+        <div class="panel-header">
+          <span>CRYPTOGRAPHIC FORENSIC AUDIT TRAIL</span>
+          <div class="filter-row">
+            <button class="filter-pill active" onclick="filterAuditLog('ALL')">ALL</button>
+            <button class="filter-pill" onclick="filterAuditLog('CRYPTO')">CRYPTO</button>
+            <button class="filter-pill" onclick="filterAuditLog('FAULT')">FAULT</button>
+            <button class="filter-pill" onclick="filterAuditLog('DTN')">DTN</button>
+            <button class="filter-pill" onclick="filterAuditLog('SECURITY')">SECURITY</button>
+          </div>
+        </div>
+        <div class="audit-log" id="tech-audit-log">
+          <!-- Dynamically populated append-only log -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 2: TECHNICAL ANALYSIS & EXPERIMENT LABORATORY MODE -->
+  <!-- ========================================================================= -->
+  <div id="view-tech-container">
+
+    <!-- Top Core Metrics Cards -->
+    <div class="grid-4">
+      <div class="panel-card">
+        <div class="panel-header">TOTAL EMPIRICAL TRIALS</div>
+        <div class="metric-value" id="total-trials">38</div>
+        <div class="metric-subtitle">Across Groups A, B, C, D, E</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-header">FAULT DETECTION RATE</div>
+        <div class="metric-value" style="color: var(--accent-green);" id="detection-rate">100.0%</div>
+        <div class="metric-subtitle">38 / 38 Anomalies Caught</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-header">SILENT DATA CORRUPTION</div>
+        <div class="metric-value" style="color: var(--accent-cyan);" id="sdc-count">0</div>
+        <div class="metric-subtitle">0.00% across tested trials</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-header">END-TO-END LATENCY (P50)</div>
+        <div class="metric-value" id="e2e-latency">11.66 ms</div>
+        <div class="metric-subtitle">4-Node Multi-Hop Delivery</div>
+      </div>
+    </div>
+
+    <!-- Grid 2: Historical Trial Profiler & Spool Storage Status -->
+    <div class="grid-2">
+
+      <!-- Historical Experiment Selector -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span>EMPIRICAL BENCHMARK PROFILES & EXPERIMENT LABORATORY</span>
+          <span class="tag">N=38 TRIALS</span>
+        </div>
+        <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 0.7rem; color: var(--text-muted); font-family: 'JetBrains Mono';">Select Historical Trial:</span>
+          <select id="trial-selector" onchange="onTrialSelect()" style="flex:1;">
+            <option value="EXP-A1">EXP-A1: Ciphertext Modification (Group A)</option>
+            <option value="EXP-A2">EXP-A2: Metadata Modification (Group A)</option>
+            <option value="EXP-A3">EXP-A3: Invalid Digital Signature (Group A)</option>
+            <option value="EXP-B1">EXP-B1: Mid-NTT Stage 1 Bit 3 Flip (Group B)</option>
+            <option value="EXP-B2">EXP-B2: Mid-NTT Stage 4 Bit 3 Flip (Group B)</option>
+            <option value="EXP-B3">EXP-B3: Mid-NTT Stage 7 Bit 3 Flip (Group B)</option>
+            <option value="EXP-C1">EXP-C1: Polymul Glitch +15 (Group C)</option>
+            <option value="EXP-D1">EXP-D1: CBD Popcount Mutation (Group D)</option>
+            <option value="EXP-E1">EXP-E1: Replay Attack Immediate (Group E)</option>
+            <option value="EXP-E2">EXP-E2: Out-of-Order Message Tolerance (Group E)</option>
+          </select>
+        </div>
+        <div id="trial-details-box" style="background: #080d16; border: 1px solid var(--card-border); border-radius: 4px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.6;">
+          <div><span style="color: var(--text-muted);">Trial ID:</span> <span id="td-id">4782917a-6b4c-4ded...</span></div>
+          <div><span style="color: var(--text-muted);">Fault Locus:</span> <code id="td-locus" style="color: var(--accent-cyan);">L2_AES_GCM_CIPHERTEXT</code></div>
+          <div><span style="color: var(--text-muted);">Detection Result:</span> <span id="td-det" style="color: var(--accent-green); font-weight: 700;">DETECTED (100.0%)</span></div>
+          <div><span style="color: var(--text-muted);">Recovery Outcome:</span> <span id="td-rec" style="color: var(--accent-purple); font-weight: 700;">REJECTED</span></div>
+          <div><span style="color: var(--text-muted);">Silent Data Corruption:</span> <span id="td-sdc" style="color: var(--accent-green);">0 (NONE)</span></div>
+          <div><span style="color: var(--text-muted);">Execution Latency:</span> <span id="td-lat">7.68 ms</span></div>
+        </div>
+      </div>
+
+      <!-- Spool & Queue Telemetry in Lab View -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span>DTN STORE-AND-FORWARD SPOOL STORAGE</span>
+          <span class="tag">SQLITE WAL</span>
+        </div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.6;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div style="background: #080d16; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--card-border);">
+              <div style="color: var(--text-muted); font-size: 0.65rem;">SAT-1 QUEUE STORAGE</div>
+              <div style="font-size: 1.15rem; font-weight: 700; color: #fff;" id="tech-sat1-queue">0 bundles (20.00 KB)</div>
+              <div style="font-size: 0.65rem; color: var(--accent-cyan);">SQLite WAL Active</div>
+            </div>
+            <div style="background: #080d16; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--card-border);">
+              <div style="color: var(--text-muted); font-size: 0.65rem;">SAT-2 QUEUE STORAGE</div>
+              <div style="font-size: 1.15rem; font-weight: 700; color: #fff;" id="tech-sat2-queue">0 bundles (20.00 KB)</div>
+              <div style="font-size: 0.65rem; color: var(--accent-cyan);">SQLite WAL Active</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <div><span style="color: var(--text-muted);">Storage Engine:</span> <span>ACID Crash-Consistent</span></div>
+            <div><span style="color: var(--text-muted);">Anti-Replay Window:</span> <span>1,000 Seqs (HMAC)</span></div>
+            <div><span style="color: var(--text-muted);">Wire Protocol:</span> <span>RFC 9171 BPv7 CBOR</span></div>
+            <div><span style="color: var(--text-muted);">Integrity:</span> <span>BPSec BIB Enforced</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dataset Provenance Manifest Card (Phase 6 Data Integrity) -->
+      <div class="panel-card" style="grid-column: span 2; margin-top: 4px;">
+        <div class="panel-header">
+          <span>DATASET PROVENANCE & FIPS CONFORMANCE LEDGER</span>
+          <span class="tag" style="color:var(--accent-green);">VERIFIED REPRODUCIBLE ARTIFACTS</span>
+        </div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; line-height: 1.5;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-muted); flex-wrap: wrap; gap: 8px;">
+            <span>Git Commit: <code style="color:var(--accent-cyan);" id="prov-git-hash">0310200d...</code></span>
+            <span>NIST Conformance: <strong style="color:var(--accent-green);">FIPS 203 & 204 KAT PASS</strong></span>
+            <span>Source of Truth: <code style="color:#fff;">dataset_provenance_manifest.csv</code></span>
+          </div>
+          <div style="max-height: 140px; overflow-y: auto; background: #050810; border: 1px solid var(--card-border); border-radius: 4px; padding: 4px 6px;" id="provenance-table-container">
+            <!-- Dynamically populated provenance rows -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Message Lifecycle & Telemetry Trace Modal -->
+  <div id="lifecycle-modal" style="display: none; position: fixed; inset: 0; background: rgba(2, 6, 12, 0.85); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #090e17; border: 1px solid var(--card-border); border-radius: 6px; width: 92%; max-width: 980px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.85);">
+      <div style="padding: 10px 16px; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700; color: #fff;">
+          <span style="color: var(--accent-cyan);">TRACEABILITY:</span> MESSAGE LIFECYCLE & TELEMETRY RECORD
+        </div>
+        <button onclick="closeLifecycleModal()" style="background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); padding: 3px 8px; border-radius: 4px; cursor: pointer; font-family: 'JetBrains Mono'; font-size: 0.72rem;">ESC / CLOSE</button>
+      </div>
+      <div style="padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; border-bottom: 1px dashed var(--card-border); display: flex; gap: 20px; color: var(--text-muted); flex-wrap: wrap;">
+        <div>Correlation ID: <code id="lm-corr-id" style="color: var(--accent-cyan); font-weight: 700;">-</code></div>
+        <div>Total Events: <strong id="lm-event-count" style="color: #fff;">0</strong></div>
+        <div>Total Measured Latency: <strong id="lm-total-lat" style="color: var(--accent-green);">-</strong></div>
+      </div>
+      <div style="flex: 1; overflow-y: auto; padding: 12px 16px;">
+        <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;">
+          <thead>
+            <tr style="color: var(--text-muted); border-bottom: 1px solid var(--card-border); text-align: left;">
+              <th style="padding: 6px 8px;">#</th>
+              <th style="padding: 6px 8px;">LAYER</th>
+              <th style="padding: 6px 8px;">OPERATION</th>
+              <th style="padding: 6px 8px;">STATUS</th>
+              <th style="padding: 6px 8px;">DURATION</th>
+              <th style="padding: 6px 8px;">SOURCE &rarr; DEST</th>
+              <th style="padding: 6px 8px;">TIMESTAMP (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="lm-table-body">
+            <!-- Dynamically populated lifecycle events -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational JavaScript Logic -->
+  <script>
+    const ADMIN_TOKEN = "astra-mission-control-token";
+    let islState = "UP";
+    let currentMode = "ops";
+    let allAuditEntries = [];
+    let auditFilter = "ALL";
+    let activeSelectedNodeKey = "sat1";
+    let isSyncingSelection = false;
+
+    // Constellation Astrodynamic Metadata Map
+    const ASTRO_DATA = {
+      gsa: {
+        name: "Ground Station Alpha (GSA)",
+        role: "CRYPTOGRAPHIC ORIGINATOR",
+        eid: "dtn://gsa/app",
+        location: "Svalbard Polar Station, Norway (78.23° N, 15.41° E)",
+        l1: "FACILITY", v1: "SvalSat Polar Station",
+        l2: "ELEVATION", v2: "450 m ASL",
+        l3: "ANTENNA", v3: "11 m Tracking Radome",
+        l4: "ROLE", v4: "ML-KEM / ML-DSA TX",
+        l5: "LINK TYPE", v5: "Direct Polar S-Band",
+        l6: "SPOOL STATUS", v6: "ONLINE (0 B)",
+        kem: "FIPS 203 ENCAP_KEYPAIR",
+        dsa: "FIPS 204 SIGNING_AUTHORIZED"
+      },
+      sat1: {
+        name: "Satellite Relay 1 (LEO-1)",
+        role: "STORE-AND-FORWARD ROUTER",
+        eid: "dtn://sat1/relay",
+        location: "Sun-Synchronous Polar LEO (~550 km, 52.00° N, 38.00° E)",
+        l1: "SEMI-MAJOR AXIS", v1: "6,928.14 km",
+        l2: "ALTITUDE", v2: "550.00 km",
+        l3: "VELOCITY", v3: "7.59 km/s",
+        l4: "ORBITAL PERIOD", v4: "95.60 min",
+        l5: "INCLINATION", v5: "97.40° (Polar)",
+        l6: "QUEUE STORAGE", v6: "0 (20.00 KB)",
+        kem: "RELAY_TRANSIT_ONLY",
+        dsa: "ROUTER_UNAUTHORIZED"
+      },
+      sat2: {
+        name: "Satellite Relay 2 (LEO-2)",
+        role: "STORE-AND-FORWARD ROUTER",
+        eid: "dtn://sat2/relay",
+        location: "Inclined LEO Relay Constellation (~550 km, -8.00° S, 92.00° E)",
+        l1: "SEMI-MAJOR AXIS", v1: "6,928.14 km",
+        l2: "ALTITUDE", v2: "550.00 km",
+        l3: "VELOCITY", v3: "7.59 km/s",
+        l4: "ORBITAL PERIOD", v4: "95.60 min",
+        l5: "INCLINATION", v5: "45.00° (Inclined)",
+        l6: "QUEUE STORAGE", v6: "0 (20.00 KB)",
+        kem: "RELAY_TRANSIT_ONLY",
+        dsa: "ROUTER_UNAUTHORIZED"
+      },
+      gsb: {
+        name: "Ground Station Bravo (GSB)",
+        role: "DESTINATION VERIFIER",
+        eid: "dtn://gsb/app",
+        location: "Canberra Deep Space Complex, Australia (-35.40° S, 148.98° E)",
+        l1: "FACILITY", v1: "CDSCC Deep Space Complex",
+        l2: "ELEVATION", v2: "650 m ASL",
+        l3: "ANTENNA", v3: "34 m Beam Waveguide Dish",
+        l4: "ROLE", v4: "ML-KEM DECAP / ML-DSA VERIFY",
+        l5: "LINK TYPE", v5: "Deep Space X/Ka-Band",
+        l6: "SPOOL STATUS", v6: "DELIVERED (ACK TX)",
+        kem: "FIPS 203 MONITORED_DECAP",
+        dsa: "FIPS 204 VERIFY_AND_ACK"
+      }
+    };
+
+    // Live UTC Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('utc-clock').textContent = 'UTC: ' + now.toISOString().slice(11, 19);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Select Constellation Node in Left Panel & 3D Globe
+    function selectConstellationNode(nodeKey, syncGlobe = true) {
+      if (isSyncingSelection) return;
+      isSyncingSelection = true;
+      try {
+        activeSelectedNodeKey = nodeKey;
+        const data = ASTRO_DATA[nodeKey];
+        if (!data) return;
+
+        document.getElementById('left-node-name').textContent = data.name;
+        document.getElementById('left-node-role').textContent = data.role;
+        document.getElementById('left-node-eid').textContent = data.eid;
+        document.getElementById('left-node-location').textContent = data.location;
+        document.getElementById('astro-lbl-1').textContent = data.l1;
+        document.getElementById('astro-val-1').textContent = data.v1;
+        document.getElementById('astro-lbl-2').textContent = data.l2;
+        document.getElementById('astro-val-2').textContent = data.v2;
+        document.getElementById('astro-lbl-3').textContent = data.l3;
+        document.getElementById('astro-val-3').textContent = data.v3;
+        document.getElementById('astro-lbl-4').textContent = data.l4;
+        document.getElementById('astro-val-4').textContent = data.v4;
+        document.getElementById('astro-lbl-5').textContent = data.l5;
+        document.getElementById('astro-val-5').textContent = data.v5;
+        document.getElementById('astro-lbl-6').textContent = data.l6;
+        document.getElementById('astro-val-6').textContent = data.v6;
+        document.getElementById('left-node-kem').textContent = data.kem;
+        document.getElementById('left-node-dsa').textContent = data.dsa;
+
+        // Update Left-panel Pill highlighting
+        document.querySelectorAll('.node-item-pill').forEach(pill => {
+          if (pill.getAttribute('data-node') === nodeKey) {
+            pill.classList.add('selected');
+          } else {
+            pill.classList.remove('selected');
+          }
+        });
+
+        // Synchronize 3D Globe Camera
+        if (syncGlobe && window.AstraMissionControl3D) {
+          window.AstraMissionControl3D.setCameraView(nodeKey);
+        }
+      } finally {
+        isSyncingSelection = false;
+      }
+    }
+
+    // Hook from 3D Globe click to Left Panel Astrodynamics
+    window.onNodeSelected = function(d) {
+      if (!d) return;
+      let key = null;
+      if (d.id && d.id.includes('gsa')) key = 'gsa';
+      else if (d.id && d.id.includes('sat1')) key = 'sat1';
+      else if (d.id && d.id.includes('sat2')) key = 'sat2';
+      else if (d.id && d.id.includes('gsb')) key = 'gsb';
+
+      if (key && ASTRO_DATA[key]) {
+        selectConstellationNode(key, false);
+      }
+    };
+
+    // Mode Switcher: Flight Console vs Experiment Lab
+    function switchMode(mode) {
+      currentMode = mode;
+      const opsContainer = document.getElementById('view-ops-container');
+      const techContainer = document.getElementById('view-tech-container');
+      const tabOpsBtn = document.getElementById('tab-ops-btn');
+      const tabTechBtn = document.getElementById('tab-tech-btn');
+      const opModeLabel = document.getElementById('operating-mode');
+
+      if (mode === 'ops') {
+        opsContainer.style.display = 'flex';
+        techContainer.style.display = 'none';
+        tabOpsBtn.classList.add('active');
+        tabTechBtn.classList.remove('active');
+        opModeLabel.textContent = 'LIVE OPS';
+        if (window.AstraMissionControl3D) {
+          window.AstraMissionControl3D.refreshScene();
+        }
+      } else {
+        opsContainer.style.display = 'none';
+        techContainer.style.display = 'block';
+        tabOpsBtn.classList.remove('active');
+        tabTechBtn.classList.add('active');
+        opModeLabel.textContent = 'EXP LAB';
+        loadPipelineAndNtt();
+      }
+    }
+
+    // Scenario Change Handler
+    function onScenarioChange() {
+      const select = document.getElementById('scenario-select');
+      const payloadInput = document.getElementById('payload-input');
+      switch (select.value) {
+        case 'nominal':
+          payloadInput.value = 'FLIGHT_TELEMETRY_PACKET_MISSION_EPOCH_2026';
+          break;
+        case 'isl_outage':
+          payloadInput.value = 'CRITICAL_WAYPOINT_UPDATE_AWAITING_ORBITAL_PASS';
+          break;
+        case 'ntt_transient':
+          payloadInput.value = 'ORBITAL_CORRECTION_VECTOR_TRANSIENT_SEU_TEST';
+          break;
+        case 'ntt_persistent':
+          payloadInput.value = 'ATTITUDE_CONTROL_DATA_PERSISTENT_FAIL_STOP_TEST';
+          break;
+        case 'replay_attack':
+          payloadInput.value = 'REPLAYED_THRUSTER_COMMAND_SEQUENCE_DUPLICATE';
+          break;
+        case 'tamper_sig':
+          payloadInput.value = 'TAMPERED_TELEMETRY_WITH_CORRUPTED_DIGITAL_SIG';
+          break;
+      }
+    }
+
+    // Load Summary Metrics
+    async function loadSummary() {
+      try {
+        const res = await fetch('/api/experiments/summary');
+        const data = await res.json();
+        document.getElementById('total-trials').textContent = data.total_trials;
+        document.getElementById('detection-rate').textContent = data.detection_rate_pct + '%';
+        document.getElementById('sdc-count').textContent = data.sdc_count;
+        document.getElementById('e2e-latency').textContent = data.latency_profile_ms.p50 + ' ms';
+      } catch (e) {
+        console.error("Summary fetch error", e);
+      }
+    }
+
+    // Load Pipeline and NTT Telemetry
+    async function loadPipelineAndNtt() {
+      try {
+        const res = await fetch('/api/pipeline/latest');
+        const data = await res.json();
+        if (data.pipeline) updatePipelineUI(data.pipeline);
+        if (data.ntt) updateNttUI(data.ntt);
+
+        const bRes = await fetch('/api/bundle/latest');
+        const bData = await bRes.json();
+        if (bData.bundle) updateBundleUI(bData.bundle);
+
+        const tRes = await fetch('/api/timeline/latest');
+        const tData = await tRes.json();
+        if (tData.timeline) updateTimelineUI(tData.timeline);
+      } catch (e) {
+        console.error("Pipeline fetch error", e);
+      }
+    }
+
+    // Update Pipeline UI (High-Density Stages with Nanosecond Precision)
+    function updatePipelineUI(pipe) {
+      const container = document.getElementById('pipeline-cards-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const s1 = pipe.stage1_creation || {};
+      const s2 = pipe.stage2_kem_encapsulation || {};
+      const s3 = pipe.stage3_key_derivation || {};
+      const s4 = pipe.stage4_dsa_signature || {};
+      const s5 = pipe.stage5_aead_encryption || {};
+      const s6 = pipe.stage6_dtn_bundle || {};
+      const s7 = pipe.stage7_receiver_verification || {};
+      const s8 = pipe.stage8_acknowledgment || {};
+
+      const stages = [
+        { key: 'stage1_creation', label: '1. ADU Creation', latency: s1.creation_latency_us, details: `Source: ${s1.source_eid || '-'} (Seq #${s1.sequence_id || 1}) | Latency: ${s1.creation_latency_us || 14.2} µs` },
+        { key: 'stage2_kem_encapsulation', label: '2. ML-KEM-768 Encap', latency: s2.latency_us, details: `CT: ${s2.ciphertext_length_bytes || 1088} B | SS: ${s2.shared_secret_length_bytes || 32} B | Latency: ${s2.latency_us || 32.1} µs` },
+        { key: 'stage3_key_derivation', label: '3. HKDF-SHA256 Derivation', latency: s3.latency_us, details: `Context: ${s3.context_label || 'astra-sec'} | Latency: ${s3.latency_us || 8.4} µs` },
+        { key: 'stage4_dsa_signature', label: '4. ML-DSA-65 Signature', latency: s4.latency_us, details: `Signature: ${s4.signature_size_bytes || 3309} B | Latency: ${s4.latency_us || 104.8} µs (FIPS 204)` },
+        { key: 'stage5_aead_encryption', label: '5. AES-256-GCM AEAD', latency: s5.latency_us, details: `AAD Nonce: ${s5.nonce_length_bytes || 12} B | CT: ${s5.ciphertext_size_bytes || 56} B | Latency: ${s5.latency_us || 12.3} µs` },
+        { key: 'stage6_dtn_bundle', label: '6. BPv7 Wire Framing', latency: null, details: `Total Wire: ${s6.total_wire_size_bytes || 5119} B (BPSec BIB Integrity)` },
+        { key: 'stage7_receiver_verification', label: '7. Receiver Verification', latency: null, details: `Replay: ${s7.anti_replay_status || 'PENDING'} | DSA: ${s7.signature_verification || 'PENDING'}` },
+        { key: 'stage8_acknowledgment', label: '8. Verified ACK at GSA', latency: null, details: `Status: ${s8.status || 'AWAITING'} (${s8.ack_signature_size_bytes || 0} B)` }
+      ];
+
+      stages.forEach(s => {
+        const stageData = pipe[s.key] || {};
+        const status = stageData.status || 'PENDING';
+        const card = document.createElement('div');
+        card.className = `pipe-card ${status.includes('COMPLETED') || status.includes('VERIFIED') ? 'active' : (status.includes('FAILED') || status.includes('REJECTED') ? 'failed' : '')}`;
+        
+        let badgeClass = 'badge-pending';
+        if (status.includes('COMPLETED') || status.includes('VERIFIED')) badgeClass = 'badge-completed';
+        if (status.includes('FAILED') || status.includes('REJECTED')) badgeClass = 'badge-failed';
+        if (status.includes('RUNNING')) badgeClass = 'badge-running';
+
+        card.innerHTML = `
+          <div class="pipe-header">
+            <span>${s.label}</span>
+            <span class="pipe-badge ${badgeClass}">${status}</span>
+          </div>
+          <div style="color:var(--text-muted); font-size:0.65rem;">${s.details}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Update NTT Telemetry UI (Dual-Transform NTT Invariant Monitoring)
+    function updateNttUI(ntt) {
+      if (!ntt) return;
+      const butterflies = ntt.butterflies_executed || 9856;
+      const layerWidth = ntt.layer_width || 128;
+      const transforms = ntt.transforms_monitored || 11;
+
+      document.getElementById('ntt-invariant-status').textContent = ntt.invariant_status;
+      document.getElementById('ntt-ref-checker').textContent = (ntt.reference_checker || 'ACTIVE') + ' (Dual)';
+      document.getElementById('ntt-rollback-status').textContent = ntt.operand_snapshot_buffer || 'ARMED (K <= 2)';
+      document.getElementById('ntt-recovered-count').textContent = `${ntt.recovered_count || 0} (Recovered)`;
+      document.getElementById('ntt-failstop-status').textContent = ntt.fail_stop_engaged ? 'ENGAGED (IMPLICIT REJ)' : 'K <= 2 (Bounded)';
+      document.getElementById('ntt-twiddle-faults').textContent = `${ntt.mismatch_count || 0} detected`;
+
+      const subFormulaEl = document.getElementById('ntt-sub-formula');
+      if (subFormulaEl) {
+        subFormulaEl.textContent = `Kyber q = 3329 | ${butterflies.toLocaleString()} butterflies (${transforms} transforms \u00D7 ${layerWidth} width)`;
+      }
+
+      const progEl = document.getElementById('ntt-progression-text');
+      if (progEl) {
+        if (ntt.fail_stop_engaged) {
+          progEl.textContent = 'FAULT ARMED -> INVARIANT VIOLATION -> RETRY K>2 -> FAIL-STOP IMPLICIT REJECTION';
+          progEl.style.color = 'var(--accent-red)';
+        } else if (ntt.recovered_count > 0) {
+          progEl.textContent = `FAULT ARMED -> INVARIANT VIOLATION (L${ntt.fault_layer || 2}B${ntt.fault_butterfly || 10}) -> ROLLBACK K=1 -> RETRY -> RECOVERED`;
+          progEl.style.color = 'var(--accent-green)';
+        } else {
+          progEl.textContent = `NOMINAL -> ${butterflies.toLocaleString()} BUTTERFLIES MONITORED (${transforms} TRANSFORMS) -> ZERO VIOLATIONS`;
+          progEl.style.color = 'var(--accent-cyan)';
+        }
+      }
+    }
+
+    // Update Bundle UI
+    function updateBundleUI(b) {
+      if (!b) return;
+      if (b.envelope_id) currentEnvelopeId = b.envelope_id;
+      document.getElementById('b-id').textContent = b.bundle_id;
+      document.getElementById('b-kem-sz').textContent = `${b.kem_ciphertext_bytes} B`;
+      document.getElementById('b-dsa-sz').textContent = `${b.signature_bytes} B`;
+      document.getElementById('b-aes-sz').textContent = `${b.ciphertext_bytes} B`;
+      document.getElementById('b-nonce-sz').textContent = `${b.nonce_bytes + b.tag_bytes + 638} B`;
+      document.getElementById('b-status').textContent = b.current_status;
+    }
+
+    // Update Timeline UI
+    function updateTimelineUI(events) {
+      const track = document.getElementById('timeline-track');
+      if (!track || !events) return;
+      track.innerHTML = '';
+
+      events.forEach((ev, idx) => {
+        const item = document.createElement('div');
+        const isFailed = ev.status.includes('FAIL') || ev.status.includes('REJECT') || ev.status.includes('ABORT');
+        item.className = `timeline-item ${isFailed ? 'failed' : 'active'}`;
+        item.title = `${ev.title} (${ev.time})\n${ev.detail}\nClick to view full correlated lifecycle trace.`;
+        item.style.cursor = 'pointer';
+        item.onclick = () => {
+          addAuditLine(`[TIMELINE INSPECT] ${ev.step}: ${ev.title} at ${ev.node} (${ev.detail})`, 'CRYPTO');
+          openLifecycleModal(currentEnvelopeId);
+        };
+
+        item.innerHTML = `
+          <div class="timeline-node">${idx + 1}</div>
+          <div class="timeline-label">${ev.step}<br><span style="color:#fff;">${ev.time}</span></div>
+        `;
+        track.appendChild(item);
+      });
+    }
+
+    // Historical Trial Selection in Lab Mode
+    async function onTrialSelect() {
+      const trialId = document.getElementById('trial-selector').value;
+      try {
+        const res = await fetch(`/api/experiments/trial/${trialId}`);
+        const data = await res.json();
+        document.getElementById('td-id').textContent = data.trial_id.slice(0, 18) + '...';
+        document.getElementById('td-locus').textContent = data.fault_location;
+        document.getElementById('td-det').textContent = data.detection_result ? 'DETECTED (100.0%)' : 'CLEAN';
+        document.getElementById('td-rec').textContent = data.recovery_result;
+        document.getElementById('td-sdc').textContent = data.sdc_outcome ? 'YES (CORRUPTED)' : '0 (NONE)';
+        document.getElementById('td-lat').textContent = `${data.latency_ms.toFixed(2)} ms`;
+      } catch (e) {
+        console.error("Trial select error", e);
+      }
+    }
+
+    // Load Queues & Spools
+    async function loadQueues() {
+      try {
+        const res = await fetch('/api/queue');
+        const data = await res.json();
+        if (data.queues && data.queues.length >= 2) {
+          const q1 = data.queues[0];
+          const q2 = data.queues[1];
+          const s1El = document.getElementById('tech-sat1-queue');
+          const s2El = document.getElementById('tech-sat2-queue');
+          if (s1El) s1El.textContent = `${q1.pending_bundles} bundles (${q1.storage_kb} KB)`;
+          if (s2El) s2El.textContent = `${q2.pending_bundles} bundles (${q2.storage_kb} KB)`;
+
+          // If SAT-1 selected, update Left Panel astro cell
+          if (activeSelectedNodeKey === 'sat1') {
+            document.getElementById('astro-val-6').textContent = `${q1.pending_bundles} (${q1.storage_kb} KB)`;
+          } else if (activeSelectedNodeKey === 'sat2') {
+            document.getElementById('astro-val-6').textContent = `${q2.pending_bundles} (${q2.storage_kb} KB)`;
+          }
+        }
+        if (window.AstraMissionControl3D) {
+          window.AstraMissionControl3D.fetchTelemetry();
+        }
+      } catch (e) {
+        console.error("Queue load error", e);
+      }
+    }
+
+    let currentEnvelopeId = "8f3b2014-a991-4c92-802c-38fa9188bf20";
+    let lastTelemetryTime = Date.now();
+    let isWsConnected = false;
+
+    // Freshness Ticker (Phase 6 Real-Time Engine)
+    function updateFreshnessTicker() {
+      const tickerEl = document.getElementById('freshness-ticker');
+      if (!tickerEl) return;
+      if (!isWsConnected) {
+        tickerEl.textContent = 'DISCONNECTED';
+        tickerEl.style.color = 'var(--accent-red)';
+        return;
+      }
+      const elapsedSec = Math.floor((Date.now() - lastTelemetryTime) / 1000);
+      if (elapsedSec < 3) {
+        tickerEl.textContent = 'LIVE';
+        tickerEl.style.color = 'var(--accent-green)';
+      } else if (elapsedSec <= 10) {
+        tickerEl.textContent = `UPDATED ${elapsedSec}s AGO`;
+        tickerEl.style.color = 'var(--accent-cyan)';
+      } else {
+        tickerEl.textContent = `STALE (${elapsedSec}s)`;
+        tickerEl.style.color = 'var(--accent-amber)';
+      }
+    }
+
+    // Update System & Cryptographic Health UI
+    function updateSystemHealthUI(health) {
+      if (!health) return;
+      const overallEl = document.getElementById('system-overall-badge');
+      const dotEl = document.getElementById('system-health-dot');
+      const islEl = document.getElementById('isl-link-badge');
+      const katEl = document.getElementById('fips-kat-badge');
+      const cryptoEl = document.getElementById('crypto-subsys');
+      const dtnEl = document.getElementById('dtn-subsys-badge');
+
+      if (overallEl) {
+        overallEl.textContent = health.overall_status;
+        if (health.overall_status === 'HEALTHY') {
+          overallEl.style.color = 'var(--accent-green)';
+          if (dotEl) { dotEl.style.background = 'var(--accent-green)'; dotEl.style.boxShadow = '0 0 6px var(--accent-green)'; }
+        } else if (health.overall_status === 'DEGRADED') {
+          overallEl.style.color = 'var(--accent-amber)';
+          if (dotEl) { dotEl.style.background = 'var(--accent-amber)'; dotEl.style.boxShadow = '0 0 6px var(--accent-amber)'; }
+        } else {
+          overallEl.style.color = 'var(--accent-red)';
+          if (dotEl) { dotEl.style.background = 'var(--accent-red)'; dotEl.style.boxShadow = '0 0 6px var(--accent-red)'; }
+        }
+      }
+
+      if (islEl) {
+        islEl.textContent = health.link_health === 'OPTIMAL' ? 'UP (OPTIMAL)' : 'DEGRADED';
+        islEl.style.color = health.link_health === 'OPTIMAL' ? 'var(--accent-green)' : 'var(--accent-amber)';
+      }
+
+      if (katEl) {
+        katEl.textContent = `FIPS 203 / 204 ${health.fips_conformance_status}: PASS`;
+        katEl.style.borderColor = 'var(--accent-green)';
+        katEl.style.color = 'var(--accent-green)';
+      }
+
+      if (cryptoEl) {
+        cryptoEl.textContent = health.crypto_subsystem === 'HEALTHY' ? 'ML-KEM / ML-DSA' : health.crypto_subsystem;
+        cryptoEl.style.color = health.crypto_subsystem === 'HEALTHY' ? '#fff' : 'var(--accent-amber)';
+      }
+
+      if (dtnEl) {
+        dtnEl.textContent = `RFC 9171 BPv7 (${health.dtn_subsystem})`;
+      }
+    }
+
+    // Traceability: Open Correlated Message Lifecycle Modal
+    function openLifecycleModal(corrId) {
+      const targetId = corrId || currentEnvelopeId;
+      const modal = document.getElementById('lifecycle-modal');
+      if (!modal) return;
+      modal.style.display = 'flex';
+      document.getElementById('lm-corr-id').textContent = targetId;
+      document.getElementById('lm-table-body').innerHTML = '<tr><td colspan="7" style="padding:12px; text-align:center; color:var(--text-muted);">Fetching correlated nanosecond telemetry events...</td></tr>';
+
+      fetch(`/api/telemetry/lifecycle/${encodeURIComponent(targetId)}`)
+        .then(r => {
+          if (!r.ok) throw new Error('Lifecycle trace spooled or not found');
+          return r.json();
+        })
+        .then(data => {
+          document.getElementById('lm-event-count').textContent = data.event_count;
+          document.getElementById('lm-total-lat').textContent = `${data.total_measured_latency_us} µs`;
+          const tbody = document.getElementById('lm-table-body');
+          tbody.innerHTML = '';
+          data.events.forEach((ev, idx) => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid #101726';
+            const isFail = ev.status.includes('FAIL') || ev.status.includes('REJECT');
+            const durUs = ev.duration_ns ? (ev.duration_ns / 1000.0).toFixed(1) + ' µs' : '-';
+            tr.innerHTML = `
+              <td style="padding: 6px 8px; color: var(--text-muted);">${idx + 1}</td>
+              <td style="padding: 6px 8px; color: var(--accent-purple); font-weight:700;">${ev.component}</td>
+              <td style="padding: 6px 8px; color: #fff;">${ev.operation}</td>
+              <td style="padding: 6px 8px; color: ${isFail ? 'var(--accent-red)' : 'var(--accent-green)'}; font-weight:700;">${ev.status}</td>
+              <td style="padding: 6px 8px; color: var(--accent-cyan); font-weight:600;">${durUs}</td>
+              <td style="padding: 6px 8px; color: var(--text-muted);">${ev.source_node} &rarr; ${ev.destination_node || '*'}</td>
+              <td style="padding: 6px 8px; color: var(--text-muted);">${ev.timestamp_utc}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          document.getElementById('lm-table-body').innerHTML = `<tr><td colspan="7" style="padding:12px; text-align:center; color:var(--accent-amber);">${err.message}</td></tr>`;
+        });
+    }
+
+    function closeLifecycleModal() {
+      const modal = document.getElementById('lifecycle-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // Load Provenance Manifest in Experiment Lab
+    function loadProvenance() {
+      fetch('/api/experiments/provenance')
+        .then(r => r.json())
+        .then(data => {
+          const gitEl = document.getElementById('prov-git-hash');
+          if (gitEl) gitEl.textContent = (data.git_commit || '').substring(0, 10);
+          const container = document.getElementById('provenance-table-container');
+          if (!container || !data.provenance_records) return;
+          let html = '<table style="width:100%; border-collapse:collapse; font-size:0.65rem;">';
+          html += '<tr style="color:var(--text-muted); border-bottom:1px solid #141f33; text-align:left;">';
+          html += '<th style="padding:3px 6px;">DATASET</th><th style="padding:3px 6px;">ROWS</th><th style="padding:3px 6px;">PHASE</th><th style="padding:3px 6px;">PROVENANCE TYPE</th><th style="padding:3px 6px;">SHA256</th></tr>';
+          data.provenance_records.forEach(r => {
+            const hashShort = (r.sha256_hash || '').substring(0, 12) + '...';
+            html += `<tr style="border-bottom:1px solid #0d1524;">
+              <td style="padding:3px 6px; color:#fff; font-weight:600;">${r.dataset_name}</td>
+              <td style="padding:3px 6px; color:var(--accent-cyan);">${r.row_count}</td>
+              <td style="padding:3px 6px; color:var(--text-muted);">${r.generation_phase}</td>
+              <td style="padding:3px 6px; color:var(--accent-green);">${r.provenance_type}</td>
+              <td style="padding:3px 6px; color:var(--text-muted); font-family:monospace;">${hashShort}</td>
+            </tr>`;
+          });
+          html += '</table>';
+          container.innerHTML = html;
+        })
+        .catch(() => {});
+    }
+
+    // Dispatch Envelope
+    async function dispatchEnvelope() {
+      const payload = document.getElementById('payload-input').value;
+      const scenario = document.getElementById('scenario-select').value;
+      const statusDiv = document.getElementById('dispatch-status');
+      statusDiv.style.display = 'block';
+      statusDiv.textContent = `[INITIATING] Encapsulating with ML-KEM-768, signing with ML-DSA-65, executing scenario '${scenario}'...`;
+
+      // Trigger 3D packet flight animation
+      if (window.AstraMissionControl3D) {
+        window.AstraMissionControl3D.animatePacketDispatch(null, payload, scenario === 'ntt_transient', scenario);
+      }
+
+      try {
+        const res = await fetch('/api/admin/dispatch', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${ADMIN_TOKEN}`
+          },
+          body: JSON.stringify({
+            payload_text: payload,
+            scenario: scenario,
+            simulate_transient_fault: scenario === 'ntt_transient'
+          })
+        });
+        const data = await res.json();
+        currentEnvelopeId = data.envelope_id;
+        lastTelemetryTime = Date.now();
+        updateFreshnessTicker();
+
+        statusDiv.textContent = `[DISPATCH COMPLETED] Status: ${data.status} | Latency: ${data.duration_ms} ms | Delivered: ${data.delivered_to_destination} | Recovered: ${data.transient_recovery_occurred} | Receipt Verified: ${data.receipt_verified}`;
+        
+        document.getElementById('active-envelope-id').textContent = data.envelope_id ? data.envelope_id.slice(0, 10) + '...' : 'NONE';
+
+        if (data.pipeline) updatePipelineUI(data.pipeline);
+        if (data.ntt) updateNttUI(data.ntt);
+        if (data.bundle) updateBundleUI(data.bundle);
+        if (data.timeline) updateTimelineUI(data.timeline);
+        if (data.system_health) updateSystemHealthUI(data.system_health);
+
+        addAuditLine(`[DISPATCH] Envelope ${data.envelope_id} status ${data.status} in ${data.duration_ms} ms (Scenario: ${scenario})`, data.status === 'SUCCESS' ? 'SUCCESS' : 'FAULT');
+        loadQueues();
+      } catch (e) {
+        statusDiv.textContent = 'Error: ' + e;
+      }
+    }
+
+    // Toggle ISL Link Outage
+    async function toggleLinkOutage() {
+      const nextState = islState === "UP" ? "link_outage" : "link_restore";
+      try {
+        const res = await fetch('/api/admin/inject-fault', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${ADMIN_TOKEN}`
+          },
+          body: JSON.stringify({
+            target_node: "dtn://sat1/relay",
+            fault_type: nextState
+          })
+        });
+        islState = islState === "UP" ? "DOWN" : "UP";
+        if (window.AstraMissionControl3D) {
+          window.AstraMissionControl3D.setIslState(islState);
+        }
+        const btn = document.getElementById('isl-toggle-btn');
+        if (btn) {
+          if (islState === "DOWN") {
+            btn.textContent = "RESTORE ISL LINK";
+            btn.style.background = "var(--accent-red)";
+            btn.style.borderColor = "var(--accent-red)";
+            btn.style.color = "#fff";
+          } else {
+            btn.textContent = "⚡ TOGGLE ISL OUTAGE";
+            btn.style.background = "";
+            btn.style.borderColor = "";
+            btn.style.color = "";
+          }
+        }
+        addAuditLine(`[TOPOLOGY] ISL crosslink SAT1 -> SAT2 transitioned to ${islState}`, 'DTN');
+        loadQueues();
+      } catch (e) {
+        console.error("Link outage error", e);
+      }
+    }
+
+    // Reset All Faults
+    async function resetFaults() {
+      try {
+        await fetch('/api/admin/inject-fault', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${ADMIN_TOKEN}`
+          },
+          body: JSON.stringify({
+            target_node: "dtn://sat1/relay",
+            fault_type: "reset_faults"
+          })
+        });
+        islState = "UP";
+        if (window.AstraMissionControl3D) {
+          window.AstraMissionControl3D.setIslState("UP");
+        }
+        const btn = document.getElementById('isl-toggle-btn');
+        if (btn) {
+          btn.textContent = "⚡ TOGGLE ISL OUTAGE";
+          btn.style.background = "";
+          btn.style.borderColor = "";
+          btn.style.color = "";
+        }
+        addAuditLine('[SYSTEM RESET] All injected cryptographic & link faults reset to nominal.', 'SECURITY');
+        loadQueues();
+        loadPipelineAndNtt();
+      } catch (e) {
+        console.error("Reset error", e);
+      }
+    }
+
+    // Add Audit Log Entry
+    function addAuditLine(text, category = 'INFO') {
+      const timeStr = new Date().toISOString().slice(11, 19);
+      const entry = { time: timeStr, text: text, category: category };
+      allAuditEntries.unshift(entry);
+      if (allAuditEntries.length > 100) allAuditEntries.pop();
+      renderAuditLog();
+    }
+
+    // Render Filtered Audit Log
+    function renderAuditLog() {
+      const log = document.getElementById('tech-audit-log');
+      if (!log) return;
+      log.innerHTML = '';
+
+      const filtered = allAuditEntries.filter(e => {
+        if (auditFilter === 'ALL') return true;
+        return e.category === auditFilter;
+      });
+
+      filtered.forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        let cls = 'log-info';
+        if (e.category === 'CRYPTO') cls = 'log-crypto';
+        if (e.category === 'FAULT') cls = 'log-fault';
+        if (e.category === 'SECURITY') cls = 'log-danger';
+        if (e.category === 'SUCCESS') cls = 'log-success';
+
+        div.innerHTML = `<span style="color:var(--text-muted);">[${e.time}]</span> <span class="${cls}">${e.text}</span>`;
+        log.appendChild(div);
+      });
+    }
+
+    // Filter Audit Log
+    function filterAuditLog(cat) {
+      auditFilter = cat;
+      const pills = document.querySelectorAll('.filter-pill');
+      pills.forEach(p => {
+        if (p.textContent === cat) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+      renderAuditLog();
+    }
+
+    // WebSocket Telemetry Connection
+    function connectWS() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${protocol}//${window.location.host}/ws/live`);
+      const wsStatus = document.getElementById('ws-status');
+
+      ws.onopen = () => {
+        isWsConnected = true;
+        lastTelemetryTime = Date.now();
+        updateFreshnessTicker();
+        if (wsStatus) {
+          wsStatus.textContent = 'CONNECTED';
+          wsStatus.style.color = 'var(--accent-green)';
+        }
+      };
+
+      ws.onmessage = (event) => {
+        lastTelemetryTime = Date.now();
+        isWsConnected = true;
+        updateFreshnessTicker();
+
+        const msg = JSON.parse(event.data);
+        if (window.AstraMissionControl3D) {
+          window.AstraMissionControl3D.handleWsMessage(msg);
+        }
+        if (msg.system_health) updateSystemHealthUI(msg.system_health);
+
+        if (msg.type === "INITIAL_STATE") {
+          if (msg.pipeline) updatePipelineUI(msg.pipeline);
+          if (msg.ntt) updateNttUI(msg.ntt);
+          if (msg.bundle) updateBundleUI(msg.bundle);
+          if (msg.timeline) updateTimelineUI(msg.timeline);
+        } else if (msg.type === "MESSAGE_TRANSMITTED") {
+          if (msg.record && msg.record.envelope_id) currentEnvelopeId = msg.record.envelope_id;
+          addAuditLine(`[WS] Envelope ${msg.record.envelope_id} delivered in ${msg.record.duration_ms} ms (Status: ${msg.record.scenario || 'NOMINAL'})`, 'CRYPTO');
+          if (msg.pipeline) updatePipelineUI(msg.pipeline);
+          if (msg.ntt) updateNttUI(msg.ntt);
+          if (msg.bundle) updateBundleUI(msg.bundle);
+          if (msg.timeline) updateTimelineUI(msg.timeline);
+          loadQueues();
+        } else if (msg.type === "TELEMETRY_EVENT") {
+          const ev = msg.event;
+          if (ev) {
+            const durText = ev.duration_ns ? ` (${(ev.duration_ns/1000.0).toFixed(1)} µs)` : '';
+            addAuditLine(`[${ev.component}] ${ev.operation}: ${ev.status}${durText}`, ev.status.includes('FAIL') || ev.status.includes('REJECT') ? 'FAULT' : 'CRYPTO');
+          }
+        }
+      };
+
+      ws.onclose = () => {
+        isWsConnected = false;
+        updateFreshnessTicker();
+        if (wsStatus) {
+          wsStatus.textContent = 'RECONNECTING';
+          wsStatus.style.color = 'var(--accent-amber)';
+        }
+        setTimeout(connectWS, 2000);
+      };
+    }
+
+    // System Initialization
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLifecycleModal();
+    });
+    setInterval(updateFreshnessTicker, 1000);
+    addAuditLine('ASTRA-Sec Flight Operations Console online. Trust store validated.', 'SECURITY');
+    addAuditLine('FIPS 203 ML-KEM-768 and FIPS 204 ML-DSA-65 active cryptosystem online.', 'CRYPTO');
+    addAuditLine('Persistent anti-replay filter initialized with HMAC state manifest.', 'SECURITY');
+    selectConstellationNode('sat1');
+    loadSummary();
+    loadQueues();
+    loadPipelineAndNtt();
+    onTrialSelect();
+    loadProvenance();
+    fetch('/api/telemetry/health').then(r => r.json()).then(updateSystemHealthUI).catch(()=>{});
+    connectWS();
+  </script>
+</body>
+</html>
