@@ -78,12 +78,12 @@ The campaign executes a total sample of $N = 3{,}300$ trials:
 | `REF_TWIDDLE_PERSISTENT`| 0 | 150 | 0 | 0 | **150** | REF: Untrusted checker rejection $\rightarrow$ Safe Fail-Stop |
 | `META_TAG_TRANSIENT` | 0 | 0 | 150 | 0 | **150** | META: Tag mismatch retry & recovery ($100\%$) |
 | `META_TAG_PERSISTENT` | 0 | 0 | 150 | 0 | **150** | META: Safe Fail-Stop ($100\%$) |
-| `SIMULTANEOUS_COMMON_MODE`| 100 | 150 | 0 | 0 | **250** | Theorem 1 Proof: Local Blind, FO Contained |
-| `CHECKER_LOGIC_TRANSIENT`| 50 | 100 | 100 | 0 | **250** | ALU comparator glitch $\rightarrow$ Recovery |
-| `CHECKER_LOGIC_PERSISTENT`| 50 | 100 | 100 | 0 | **250** | Permanent comparator defect $\rightarrow$ Safe Fail-Stop |
+| `SIMULTANEOUS_COMMON_MODE`| 150 | 150 | 0 | 0 | **300** | Theorem 1 Proof: Local Blind, FO Contained |
+| `CHECKER_LOGIC_TRANSIENT`| 100 | 100 | 100 | 0 | **300** | ALU comparator glitch $\rightarrow$ Recovery |
+| `CHECKER_LOGIC_PERSISTENT`| 100 | 100 | 100 | 0 | **300** | Permanent comparator defect $\rightarrow$ Safe Fail-Stop |
 | `SHAM_CONTROL` | 50 | 50 | 50 | 0 | **150** | No-op injection $\rightarrow$ Zero side effects |
 | `POSITIVE_SDC_CONTROL` | 50 | 50 | 50 | 0 | **150** | Harness positive control: deliberate SDC caught |
-| **Total Trials per Arm** | **850** | **1,200** | **950** | **150** | **3,300** | Comprehensive statistical coverage |
+| **Total Trials per Arm** | **900** | **1,200** | **1,050** | **150** | **3,300** | Comprehensive statistical coverage |
 
 ---
 

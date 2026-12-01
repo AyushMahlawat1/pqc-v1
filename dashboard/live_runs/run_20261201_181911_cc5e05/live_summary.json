@@ -1,0 +1,68 @@
+{
+  "run_metadata": {
+    "configuration": "TFIB_META",
+    "fault_suite": "OP_TWIDDLE_PERSISTENT",
+    "fault_type": "BIT_FLIP_OP_ZETA",
+    "trials_per_config": 1,
+    "total_trials": 1,
+    "paired_across_configs": false,
+    "rng_mode": "PRODUCTION_OS_CSPRNG",
+    "rng_identifier": "OS_BCRYPT_SYS_PREF:DA830932BCF75DAB",
+    "entropy_source": "Windows CNG BCryptGenRandom",
+    "secrets_redacted": true
+  },
+  "aggregates": [
+    {
+      "configuration": "TFIB_META",
+      "n": 1,
+      "fault_activated": 1,
+      "local_detected": 1,
+      "genuine_recovery": 0,
+      "safe_fail_stop": 1,
+      "fo_contained": 0,
+      "ineffective_valid": 0,
+      "clean_success": 0,
+      "unexpected_sdc": 0,
+      "mean_keygen_us": 82.600,
+      "mean_encaps_us": 70.600,
+      "mean_decaps_us": 326.400,
+      "median_decaps_us": 326.400,
+      "p95_decaps_us": 326.400
+    }
+  ],
+  "sample_trials": [
+    {
+      "trial_id": 0,
+      "configuration": "TFIB_META",
+      "fault_suite": "OP_TWIDDLE_PERSISTENT",
+      "ntt_direction": "FORWARD",
+      "stage": 3,
+      "butterfly_index": 64,
+      "bit_position": 6,
+      "persistence": true,
+      "fault_activated": true,
+      "executed_butterflies": 9856,
+      "trigger_count": 6,
+      "mismatch_count": 6,
+      "retry_attempts": 6,
+      "recovered_count": 0,
+      "persistent_fail_count": 6,
+      "has_scalar_values": true,
+      "orig_val": 287,
+      "faulted_val": 351,
+      "ref_val": 287,
+      "status_hex": "0xFFFFFFFF",
+      "ss_match_valid": false,
+      "ss_match_rej": true,
+      "sdc": false,
+      "outcome_class": "SAFE_FAIL_STOP",
+      "events": [
+        {"step": 1, "name": "ML-KEM-768 KeyGen", "duration_ns": 82600, "detail": "Generated pk (1184B) & sk (2400B) via mlkem768_clean_keypair_derand"},
+        {"step": 2, "name": "ML-KEM-768 Encaps", "duration_ns": 70600, "detail": "Generated ct (1088B) & expected ss via mlkem768_clean_enc_derand"},
+        {"step": 3, "name": "Clean Oracle Reference", "duration_ns": 107500, "detail": "Verified clean decapsulation match and computed J(z || c)"},
+        {"step": 4, "name": "Monitored Decaps + Hooks", "duration_ns": 326400, "detail": "Executed 9856 butterflies; triggers=6, mismatches=6, retries=6, recovered=0, persist_fails=6"},
+        {"step": 5, "name": "Oracle Comparison & Classification", "duration_ns": 0, "detail": "Status=0xFFFFFFFF | valid_match=0 | rej_match=1 | sdc=0 | Outcome=SAFE_FAIL_STOP"}
+      ]
+    }
+  ]
+}

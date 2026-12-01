@@ -1,0 +1,2 @@
+trial_id,configuration,fault_suite,fault_type,ntt_direction,stage,butterfly_index,bit_position,persistence,fault_activated,executed_butterflies,trigger_count,mismatch_count,retry_attempts,recovered_count,persistent_fail_count,orig_val,faulted_val,ref_val,status_hex,ss_match_valid,ss_match_rej,sdc,outcome_class,t_keygen_ns,t_encaps_ns,t_oracle_ns,t_decaps_ns
+0,TFIB_META,OP_TWIDDLE_PERSISTENT,BIT_FLIP_OP_ZETA,FORWARD,3,64,6,1,1,9856,6,6,6,0,6,287,351,287,0xFFFFFFFF,0,1,0,SAFE_FAIL_STOP,82600,70600,107500,326400
